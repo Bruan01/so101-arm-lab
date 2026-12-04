@@ -1,0 +1,27 @@
+# 任务：桌面抓杯子（第一个任务，唯一任务，直到跑通）
+task: grasp_cup
+instruction: "Pick up the cup on the table and place it in the target area."
+instruction_zh: "抓起桌上的杯子，放到目标区。"
+object:
+  name: cup
+  type: 纸杯 / 塑料杯（先定一种，不要中途换）
+  color: 待定（录数据前填）
+  height_cm: ~9
+  diameter_cm: ~7
+setup:
+  table: 桌面平整，无反光
+  cup_start: 桌面标记区中心（每次复位到同一位置，误差 < 2cm）
+  target_area: 桌面右侧标记框 15x15cm
+  cameras: top + wrist，位置固定后不要动（动了要重录）
+episodes:
+  target: 50
+  min_acceptable: 40
+  # 每条约 15–30 秒，失败 take 用左方向键删掉重录，不要留坏数据
+success_criteria:
+  - 夹爪夹住杯子并离桌 > 5cm
+  - 杯子完整放到目标区内，不倒、不掉
+  - 全程不撞桌、不推倒其他物品
+evaluation:
+  trials: 10
+  target_success_rate: 0.7
+  # 评测时杯子位置在标记区内随机偏移 ±3cm，见 tasks/grasp_cup/README.md

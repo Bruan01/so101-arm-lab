@@ -1,0 +1,32 @@
+# SO101 机器人与相机配置（文档版事实源，脚本以 configs/env.sh 为准）
+# LeRobot 0.7.x CLI 用 --robot.type / --robot.port 等参数，本文件是给人看的对照表。
+robot:
+  type: so101_follower
+  port: /dev/ttyACM0   # 以 lerobot-find-port 输出为准
+  id: foshan_so101_follower
+  # 6 自由度：shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper
+  dof: 6
+
+teleop:
+  type: so101_leader
+  port: /dev/ttyACM1
+  id: foshan_so101_leader
+
+cameras:
+  top:
+    type: opencv
+    index_or_path: 1   # 俯视
+    width: 640
+    height: 480
+    fps: 30
+  wrist:
+    type: opencv
+    index_or_path: 0   # 腕部
+    width: 640
+    height: 480
+    fps: 30
+
+# 标定文件位置（LeRobot 默认，不进仓库）：
+# ~/.cache/huggingface/lerobot/calibration/robots/so101_follower/<ROBOT_ID>.json
+# ~/.cache/huggingface/lerobot/calibration/teleops/so101_leader/<TELEOP_ID>.json
+# 备份：bash scripts/backup_calibration.sh

@@ -1,0 +1,19 @@
+# SmolVLA 微调配置（LeRobot 0.7.x）
+# 命令：bash scripts/train_smolvla.sh
+# SmolVLA：450M VLA，基座 lerobot/smolvla_base，单卡可微调
+policy:
+  path: lerobot/smolvla_base
+  device: cuda
+dataset:
+  repo_id: Bruan01/so101_grasp_cup
+training:
+  steps: 20000
+  batch_size: 64
+  output_dir: outputs/train/smolvla_grasp_cup
+  job_name: smolvla_grasp_cup
+  log: trackio
+notes:
+  - SmolVLA 推荐起步 50 条数据，与 ACT 用同一数据集才能公平对照
+  - batch 64 是官方示例，3090 跑不动降到 32 / 16
+  - 先 ACT 跑通再做 SmolVLA，不要两个同时开
+  - checkpoint 在 outputs/train/smolvla_grasp_cup/checkpoints/last/pretrained_model

@@ -1,0 +1,21 @@
+# ACT 训练配置（LeRobot 0.7.x）
+# 命令：bash scripts/train_act.sh（脚本读 configs/env.sh）
+policy:
+  type: act
+  device: cuda
+  # ACT 从数据集自动适配关节数 / 动作维 / 相机数，不用手改
+dataset:
+  repo_id: Bruan01/so101_grasp_cup   # 改成实际录制的数据集
+  # 注意：lerobot-record 会加时间戳后缀，如 so101_grasp_cup_20261206_120000
+  # 训练时用完整 repo_id
+training:
+  steps: 50000
+  batch_size: 32
+  output_dir: outputs/train/act_grasp_cup
+  job_name: act_grasp_cup
+  # 日志：--trackio.enable=true（LeRobot 0.7）或 --wandb.enable=true（0.6）
+  log: trackio
+notes:
+  - 先跑 5000 步看 loss 是否下降，再放全量
+  - 单卡 3090（24GB）可跑，batch 32 起步，OOM 降到 16
+  - checkpoint 在 outputs/train/act_grasp_cup/checkpoints/last/pretrained_model
