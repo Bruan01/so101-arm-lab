@@ -6,13 +6,15 @@ __pycache__/
 venv/
 
 # LeRobot outputs — never commit checkpoints / datasets / videos
-outputs/
+/outputs/
+third_party/lerobot/outputs/
 *.mp4
 *.avi
-datasets/
-data/raw/
-data/datasets/
-calibration/backups/
+!third_party/lerobot/tests/artifacts/**/*.mp4
+/datasets/
+/data/raw/
+/data/datasets/
+/calibration/backups/
 *.parquet
 *.arrow
 
@@ -22,8 +24,11 @@ calibration/backups/
 
 # Logs / experiments local runs (template stays, results go in experiments/ as CSV)
 *.log
-wandb/
-trackio/
+/wandb/
+/trackio/
+
+# Local machine overrides (serial ports, camera indices)
+configs/env.local.sh
 
 # OS / editor
 .DS_Store
