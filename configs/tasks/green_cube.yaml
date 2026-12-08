@@ -1,0 +1,46 @@
+# 任务：抓绿色方块放到黑色垫子上（首个真机端到端跑通的最小闭环任务）
+task: green_cube
+instruction: "Pick up the green cube and place it on the black mat."
+instruction_zh: "抓起桌上的绿色方块，放到黑色垫子上。"
+object:
+  name: green_cube
+  type: 绿色小方块
+  color: green
+setup:
+  table: 木色桌面，背景尽量固定
+  target_area: 桌面左侧黑色垫子（black mat）
+  cameras:
+    mode: top
+    top: 俯视单目 640x480 @ 30fps（macOS 当前 index=0，以 lerobot-find-cameras 为准）
+    # 后续如需加腕部相机，可切换 CAM_MODE=dual 并重录数据集
+datasets:
+  smoke:
+    repo_id: local/so101_green_cube_20261208_001429
+    episodes: 5
+    frames: 4476
+  main:
+    repo_id: local/so101_green_cube_20261208_004756
+    episodes: 30
+    frames: 17177
+training:
+  model: act
+  mac_mps:
+    device: mps
+    batch_size: 8
+    num_workers: 2
+    steps: 20000
+    save_freq: 2500
+    output_dir: outputs/train/act_green_cube_30ep
+  wsl_cuda:
+    device: cuda
+    batch_size: 32
+    num_workers: 4
+    steps: 50000
+    output_dir: outputs/train/act_green_cube_30ep
+success_criteria:
+  - 夹爪稳定夹起绿色方块并离开桌面
+  - 绿色方块完整放到黑色垫子上，不滑落到垫外
+  - 全程不撞桌、机械臂可安全回位
+evaluation:
+  trials: 10
+  target_success_rate: 0.7

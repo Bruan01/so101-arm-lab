@@ -1,32 +1,42 @@
 # SO101 机器人与相机配置（文档版事实源，脚本以 configs/env.sh 为准）
-# LeRobot 0.7.x CLI 用 --robot.type / --robot.port 等参数，本文件是给人看的对照表。
+# 底层框架：third_party/lerobot（Seeed-Projects/lerobot @ d490e472, v0.7.1）
 robot:
   type: so101_follower
-  port: /dev/ttyACM0   # 以 lerobot-find-port 输出为准
+  port:
+    macos: /dev/tty.usbmodem5B901012121   # 以 lerobot-find-port 输出为准
+    wsl2_linux: /dev/ttyACM0
   id: foshan_so101_follower
   # 6 自由度：shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper
   dof: 6
 
 teleop:
   type: so101_leader
-  port: /dev/ttyACM1
+  port:
+    macos: /dev/tty.usbmodem<leader_sn>
+    wsl2_linux: /dev/ttyACM1
   id: foshan_so101_leader
 
 cameras:
+  # 当前 green_cube 任务使用单目 top（CAM_MODE=top）
+  # 规划中的 grasp_cup 任务使用双目 top + wrist（CAM_MODE=dual）
   top:
     type: opencv
-    index_or_path: 1   # 俯视
+    index_or_path:
+      macos: 0      # 俯视外接 2MP USB 相机（已用 outputs/captured_images/opencv_0.png 确认）
+      wsl2_linux: 1
     width: 640
     height: 480
     fps: 30
   wrist:
     type: opencv
-    index_or_path: 0   # 腕部
+    index_or_path:
+      macos: null   # 当前未接腕部相机
+      wsl2_linux: 0
     width: 640
     height: 480
     fps: 30
 
 # 标定文件位置（LeRobot 默认，不进仓库）：
-# ~/.cache/huggingface/lerobot/calibration/robots/so101_follower/<ROBOT_ID>.json
-# ~/.cache/huggingface/lerobot/calibration/teleops/so101_leader/<TELEOP_ID>.json
+# ~/.cache/huggingface/lerobot/calibration/robots/so_follower/<ROBOT_ID>.json
+# ~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/<TELEOP_ID>.json
 # 备份：bash scripts/backup_calibration.sh
