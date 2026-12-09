@@ -48,9 +48,9 @@ from so101_lab.sim_green_cube_dataset import (
 
 
 def connect_so101_leader(port: str, leader_id: str):
-    from lerobot.teleoperators.so_leader import SOLeader, SOLeaderConfig
+    from lerobot.teleoperators.so_leader import SO101LeaderConfig, SOLeader
 
-    cfg = SOLeaderConfig(port=port, id=leader_id, use_degrees=True)
+    cfg = SO101LeaderConfig(port=port, id=leader_id, use_degrees=True)
     leader = SOLeader(cfg)
     leader.connect(calibrate=False)
     return leader

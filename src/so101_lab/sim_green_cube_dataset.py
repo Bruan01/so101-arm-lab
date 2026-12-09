@@ -609,6 +609,8 @@ def main() -> None:
             features=features,
             robot_type="so_follower",
             use_videos=True,
+            image_writer_threads=4,
+            batch_encoding_size=10,
         )
     else:
         args.dry_run_dir.mkdir(parents=True, exist_ok=True)
@@ -664,7 +666,8 @@ def main() -> None:
         if saved % 10 == 0 or saved == args.episodes or args.dry_run_dir is not None:
             print(
                 f"[saved {saved}/{args.episodes}] attempts={attempts} "
-                f"frames={len(frames)} cube=({params.cube_x:.3f},{params.cube_y:.3f})"
+                f"frames={len(frames)} cube=({params.cube_x:.3f},{params.cube_y:.3f})",
+                flush=True,
             )
 
     if dataset is not None:
