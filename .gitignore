@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv-mcp/
 venv/
 
 # LeRobot outputs — never commit checkpoints / datasets / videos
@@ -24,11 +25,13 @@ third_party/lerobot/outputs/
 
 # Logs / experiments local runs (template stays, results go in experiments/ as CSV)
 *.log
+MUJOCO_LOG.TXT
 /wandb/
 /trackio/
 
-# Local machine overrides (serial ports, camera indices)
+# Local machine overrides (serial ports, camera indices, desk calibration)
 configs/env.local.sh
+.robot_calibration.json
 
 # OS / editor
 .DS_Store
