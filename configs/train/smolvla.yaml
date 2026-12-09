@@ -1,19 +1,38 @@
-# SmolVLA 微调配置（LeRobot 0.7.x）
-# 命令：bash scripts/train_smolvla.sh
-# SmolVLA：450M VLA，基座 lerobot/smolvla_base，单卡可微调
+# SmolVLA 微调 & Sim2Real 对照实验配置（LeRobot 0.7.x）
+# 450M VLA，基座 lerobot/smolvla_base，单卡 3090 (24GB) 可微调
 policy:
   path: lerobot/smolvla_base
-  device: cuda
-dataset:
-  repo_id: Bruan01/so101_grasp_cup
-training:
-  steps: 20000
-  batch_size: 64
-  output_dir: outputs/train/smolvla_grasp_cup
-  job_name: smolvla_grasp_cup
-  log: trackio
-notes:
-  - SmolVLA 推荐起步 50 条数据，与 ACT 用同一数据集才能公平对照
-  - batch 64 是官方示例，3090 跑不动降到 32 / 16
-  - 先 ACT 跑通再做 SmolVLA，不要两个同时开
-  - checkpoint 在 outputs/train/smolvla_grasp_cup/checkpoints/last/pretrained_model
+  device: cuda # macOS 自动回退 mps
+  empty_cameras: 2 # 单目 top 填 2；双目 top+wrist 填 1
+  rename_map_top: '{"observation.images.top": "observation.images.camera1"}'
+  rename_map_dual: '{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}'
+
+experiments:
+  route_a_real:
+    dataset: local/so101_green_cube_20261208_004756 # 30 条真机单目 top
+    steps: 20000
+    batch_size_cuda: 16 # 3090 稳妥起步，显存充裕可提至 32
+    batch_size_mps: 4
+    output_dir: outputs/train/smolvla_green_cube_real_30ep
+    cmd: bash scripts/train_green_cube_smolvla.sh
+
+  route_b_sim:
+    dataset: local/so101_green_cube_sim_200ep # MuJoCo 随机化合成 200 条
+    steps: 20000
+    batch_size_cuda: 16
+    output_dir: outputs/train/smolvla_green_cube_sim_200ep
+    cmd: bash scripts/train_green_cube_smolvla.sh local/so101_green_cube_sim_200ep 20000 smolvla_green_cube_sim_200ep
+
+  route_c_posttrain_sim2real:
+    policy_path: outputs/train/smolvla_green_cube_sim_200ep/checkpoints/last/pretrained_model
+    dataset: local/so101_green_cube_20261208_004756
+    steps: 5000
+    optimizer_lr: 2.5e-5 # 后训练用较低学习率防遗忘
+    output_dir: outputs/train/smolvla_green_cube_sim2real_post
+    cmd: bash scripts/posttrain_green_cube_smolvla.sh posttrain
+
+  route_c_cotrain_sim_plus_real:
+    dataset: local/so101_green_cube_sim_real_mix # merge_sim_real_green_cube.sh 合并
+    steps: 20000
+    output_dir: outputs/train/smolvla_green_cube_sim_real_mix
+    cmd: bash scripts/posttrain_green_cube_smolvla.sh cotrain

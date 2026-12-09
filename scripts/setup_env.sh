@@ -28,7 +28,7 @@ if [ "$MODE" = "uv" ] && command -v uv >/dev/null 2>&1; then
     cd third_party/lerobot
     uv venv --python 3.12 .venv
     if [ "$OS" = "Darwin" ]; then
-      uv pip install --python .venv/bin/python -e ".[core_scripts,training,feetech]"
+      uv pip install --python .venv/bin/python -e ".[core_scripts,training,feetech,smolvla]"
     else
       uv pip install --python .venv/bin/python -e ".[core_scripts,training,feetech,smolvla]"
     fi
