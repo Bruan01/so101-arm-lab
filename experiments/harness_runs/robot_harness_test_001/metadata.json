@@ -1,0 +1,28 @@
+{
+  "test_id": 1,
+  "test_tag": "robot harness-test-001",
+  "run_dir_name": "robot_harness_test_001",
+  "task_definition": "把红色方块堆到绿色方块上面，把黄色方块放到红色方块左边",
+  "status": "success",
+  "started_at": "2026-12-09 15:57:05",
+  "ended_at": "2026-12-09 16:14:37",
+  "duration_s": 1052.54,
+  "duration_human": "17m 32.5s",
+  "video_speed": 2.0,
+  "video_file": "robot_harness_test_001_2x.mp4",
+  "video_duration_s": 517.79,
+  "video_size_mb": 25.31,
+  "raw_video_deleted": true,
+  "total_tool_calls": 73,
+  "tool_counts": {
+    "robot_get_state": 1,
+    "camera_capture": 17,
+    "solve_ik": 24,
+    "robot_move_joints": 23,
+    "robot_set_gripper": 6,
+    "compute_fk": 1,
+    "robot_safe_park": 1
+  },
+  "report_file": "report.md",
+  "summary": "零作弊纯原子工具一次完成两阶段复合任务：① 抓起红块并精准同心叠放在黑垫绿块正上方；② 抓起 45° 斜放黄块并稳放至红绿叠柱左侧黑垫上；③ 机械臂两步安全归位断力（残差 0.44°）。全程零重试、零掉落、零碰撞。"
+}

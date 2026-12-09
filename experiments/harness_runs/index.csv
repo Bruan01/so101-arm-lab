@@ -1,0 +1,2 @@
+test_tag,started_at,status,duration_s,video_speed,video_duration_s,video_size_mb,total_tool_calls,task_definition,video_file,report_file
+robot harness-test-001,2026-12-09 15:57:05,success,1052.54,2.0,517.79,25.31,73,把红色方块堆到绿色方块上面，把黄色方块放到红色方块左边,robot_harness_test_001_2x.mp4,report.md

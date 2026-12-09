@@ -1,0 +1,11 @@
+{
+  "name": "so101-atomic-tools",
+  "displayName": "SO-101 Atomic Robotics Tools",
+  "version": "0.1.0",
+  "description": "Zero-cheat atomic SO-101 robotics tools (raw USB camera, pure MuJoCo FK/IK, read-only motor telemetry, safe low-level actuation) for Antigravity closed-loop visual servoing.",
+  "suggestedPrompts": [
+    "读取当前 SO-101 机械臂状态并拍一张工作台照片",
+    "仅用原子工具通过视觉闭环把工作台上的绿色方块夹起来",
+    "测试一下 (0.22, 0.0, 0.06) 的 IK 反解是否可达"
+  ]
+}
