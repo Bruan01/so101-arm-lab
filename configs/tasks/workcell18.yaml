@@ -1,0 +1,290 @@
+# Frozen task cluster specification v1.0: SO101-Workcell-18
+# Pure-simulation complex multi-task workbench for pi0 / pi0.5 VLA training & evaluation.
+task: workcell18
+benchmark: so101_workcell18
+version: "1.0"
+status: frozen
+task_cluster_frozen: true
+
+goal: >-
+  Train and evaluate language-conditioned pi0 / pi0.5 policies on a unified
+  18-task SO-101 MuJoCo workcell combining articulated fixtures, non-prehensile
+  pushing, precision insertion/stacking, clutter grounding, spatial relations,
+  causal unblocking, and long-horizon chained manipulation.
+
+setup:
+  robot: so101
+  simulator: mujoco
+  control_hz: 30
+  cameras:
+    top:
+      width: 640
+      height: 480
+      fps: 30
+    wrist:
+      source: so101_wrist_cam
+      width: 640
+      height: 480
+      fps: 30
+  state_dim: 6
+  action_dim: 6
+  lerobot_units: [deg, deg, deg, deg, deg, pct_0_100]
+
+workcell_layout:
+  table_z: 0.0
+  reachable_radius_m: [0.13, 0.30]
+  fixtures:
+    sliding_drawer:
+      joint_type: slide
+      cabinet_center_xy: [0.290, -0.095]
+      slide_axis: [-1.0, 0.0, 0.0]
+      slide_range_m: [0.0, 0.080]
+    hinged_box:
+      joint_type: hinge
+      center_xy: [0.260, 0.015]
+      lid_range_rad: [0.0, 1.85]
+    control_panel:
+      center_xy: [0.145, -0.195]
+      red_button_xy: [0.125, -0.185]
+      toggle_switch_xy: [0.165, -0.210]
+    peg_socket:
+      center_xy: [0.245, 0.105]
+      hole_inner_m: 0.028
+    tray_a:
+      color: blue
+      center_xy: [0.200, 0.190]
+    tray_b:
+      color: amber
+      center_xy: [0.115, 0.190]
+    coaster:
+      shape: cylinder_pad
+      center_xy: [0.150, 0.115]
+      radius_m: 0.026
+    push_zone:
+      shape: flat_target_square
+      center_xy: [0.180, -0.010]
+      half_size_m: 0.036
+
+objects:
+  - {name: cube_red, kind: cube, size_m: 0.028, color: red}
+  - {name: cube_green, kind: cube, size_m: 0.028, color: green}
+  - {name: cube_blue, kind: cube, size_m: 0.028, color: blue}
+  - {name: cube_yellow, kind: cube, size_m: 0.028, color: yellow}
+  - {name: white_cup, kind: cylinder, diameter_m: 0.030, height_m: 0.060, color: white}
+  - {name: orange_peg, kind: peg, diameter_m: 0.018, height_m: 0.058, color: orange}
+  - {name: heavy_puck, kind: puck, diameter_m: 0.056, height_m: 0.020, color: gray}
+
+tasks:
+  # Tier 1: Articulated & Non-Prehensile Interaction (4)
+  - id: T01_open_drawer
+    tier: 1
+    skill: articulated_pull
+    instruction: "Open the sliding drawer."
+    paraphrases:
+      - "Pull the sliding drawer open."
+      - "Slide the drawer out by its handle."
+    max_steps: 260
+    subgoals: 1
+  - id: T02_close_drawer
+    tier: 1
+    skill: articulated_push
+    instruction: "Close the open drawer."
+    paraphrases:
+      - "Push the sliding drawer shut."
+      - "Slide the drawer back in."
+    max_steps: 240
+    subgoals: 1
+  - id: T03_press_button
+    tier: 1
+    skill: contact_press
+    instruction: "Press the red button."
+    paraphrases:
+      - "Push down the red start button."
+      - "Activate the red button on the control panel."
+    max_steps: 200
+    subgoals: 1
+  - id: T04_toggle_switch
+    tier: 1
+    skill: lateral_sweep
+    instruction: "Flip the toggle switch to the right."
+    paraphrases:
+      - "Push the toggle lever to the right position."
+      - "Turn on the toggle switch by flipping it right."
+    max_steps: 220
+    subgoals: 1
+
+  # Tier 2: Precision Stacking, Arc Trajectory, Insertion & Pushing (4)
+  - id: T05_open_hinged_box
+    tier: 2
+    skill: arc_articulated
+    instruction: "Open the lid of the hinged box."
+    paraphrases:
+      - "Flip open the hinged storage box lid."
+      - "Lift the lid of the storage box."
+    max_steps: 260
+    subgoals: 1
+  - id: T06_stack_two_cubes
+    tier: 2
+    skill: precision_stack
+    instruction: "Stack the red cube on top of the green cube."
+    paraphrases:
+      - "Pick up the red block and stack it on the green block."
+      - "Place the red cube neatly atop the green cube."
+    max_steps: 300
+    subgoals: 1
+  - id: T07_insert_peg_in_socket
+    tier: 2
+    skill: precision_insertion
+    instruction: "Pick up the orange peg and insert it into the socket."
+    paraphrases:
+      - "Place the orange peg vertically into the socket hole."
+      - "Insert the orange cylinder peg into the fixture socket."
+    max_steps: 320
+    subgoals: 1
+  - id: T08_push_puck_to_target
+    tier: 2
+    skill: non_prehensile_push
+    instruction: "Push the heavy gray puck into the target zone."
+    paraphrases:
+      - "Slide the gray puck across the table into the marked target square."
+      - "Nudge the heavy puck inside the target zone."
+    max_steps: 280
+    subgoals: 1
+
+  # Tier 3: Language Grounding, Clutter, Spatial Relations & Causal Unblocking (4)
+  - id: T09_sort_color_clutter
+    tier: 3
+    skill: clutter_grounding
+    instruction: "Pick the blue cube among the distractors and place it in tray A."
+    paraphrases:
+      - "Find the blue block in the clutter and put it into blue tray A."
+      - "Sort the blue cube into tray A without moving the others."
+    max_steps: 300
+    subgoals: 1
+  - id: T10_place_relative_left_of
+    tier: 3
+    skill: relational_spatial
+    instruction: "Place the yellow cube to the left of the white cup."
+    paraphrases:
+      - "Pick up the yellow block and set it on the left side of the white cup."
+      - "Move the yellow cube right next to the left of the cup."
+    max_steps: 300
+    subgoals: 1
+  - id: T11_cup_on_coaster_upright
+    tier: 3
+    skill: upright_geometry
+    instruction: "Pick up the white cup and place it upright on the coaster."
+    paraphrases:
+      - "Set the white cup standing upright on the round green coaster."
+      - "Move the cup onto the circular coaster without tipping it."
+    max_steps: 320
+    subgoals: 1
+  - id: T12_unblock_and_pick
+    tier: 3
+    skill: causal_unblocking
+    instruction: "Move the blocking cube aside and put the red cube into tray B."
+    paraphrases:
+      - "First clear the yellow cube off the red cube, then place the red cube in tray B."
+      - "Unblock the red cube and transfer it to tray B."
+    max_steps: 520
+    subgoals: 2
+
+  # Tier 4: Long-Horizon Articulated + Pick-Place Chaining (4)
+  - id: T13_store_in_drawer
+    tier: 4
+    skill: chain_store_drawer
+    instruction: "Open the drawer, put the green cube inside, and close the drawer."
+    paraphrases:
+      - "Store the green cube inside the sliding drawer and shut it."
+      - "Pull the drawer open, drop the green block in, then push the drawer closed."
+    max_steps: 680
+    subgoals: 3
+  - id: T14_retrieve_from_drawer
+    tier: 4
+    skill: pomdp_retrieve_drawer
+    instruction: "Open the drawer and move the red cube into tray A."
+    paraphrases:
+      - "Pull open the drawer, take out the hidden red cube, and place it in tray A."
+      - "Retrieve the red block from inside the drawer and put it in tray A."
+    max_steps: 560
+    subgoals: 2
+  - id: T15_box_pack_and_close
+    tier: 4
+    skill: chain_pack_box
+    instruction: "Open the hinged box, put the yellow cube inside, and close the lid."
+    paraphrases:
+      - "Lift the box lid, place the yellow block inside, and shut the lid."
+      - "Pack the yellow cube into the hinged storage box and close it."
+    max_steps: 680
+    subgoals: 3
+  - id: T16_load_and_activate
+    tier: 4
+    skill: chain_load_activate
+    instruction: "Put the blue cube into tray A and press the red button."
+    paraphrases:
+      - "Load the blue block into tray A, then push the red start button."
+      - "Place the blue cube in tray A and activate the red button."
+    max_steps: 520
+    subgoals: 2
+
+  # Tier 5: Master Multi-Step Assembly & Workcell Cycle (2)
+  - id: T17_three_block_tower
+    tier: 5
+    skill: multi_stack_tower
+    instruction: "Build a three-cube tower: green on red, then yellow on green."
+    paraphrases:
+      - "Stack the green cube on the red cube, and then stack the yellow cube on top."
+      - "Assemble a three-level tower from bottom to top: red, green, yellow."
+    max_steps: 620
+    subgoals: 2
+  - id: T18_workcell_kitting_cycle
+    tier: 5
+    skill: full_kitting_cycle
+    instruction: "Sort the red cube into tray A, the blue cube into tray B, and flip the switch."
+    paraphrases:
+      - "Put the red block in tray A, the blue block in tray B, then flip the toggle switch right."
+      - "Complete the kitting cycle: red to tray A, blue to tray B, and turn on the switch."
+    max_steps: 780
+    subgoals: 3
+
+ood_tasks:
+  - id: OOD01_blue_in_drawer
+    instruction: "Open the drawer, put the blue cube inside, and close the drawer."
+    axis: unseen_object_fixture_combination
+  - id: OOD02_green_left_of_cup
+    instruction: "Place the green cube to the left of the white cup."
+    axis: unseen_spatial_color_binding
+  - id: OOD03_stack_yellow_on_blue
+    instruction: "Stack the yellow cube on top of the blue cube."
+    axis: unseen_stack_pair
+  - id: OOD04_yellow_to_tray_b_and_press
+    instruction: "Put the yellow cube into tray B and press the red button."
+    axis: unseen_chain_combination
+  - id: OOD05_retrieve_green_to_tray_b
+    instruction: "Open the drawer and move the green cube into tray B."
+    axis: unseen_pomdp_target_goal
+  - id: OOD06_red_clutter_to_tray_a
+    instruction: "Pick the red cube among the distractors and place it in tray A."
+    axis: unseen_clutter_target
+
+splits:
+  train_seed: 20261220
+  id_eval_seed: 20261221
+  ood_eval_seed: 20261222
+  default_train_per_task_tier1_3: 30
+  default_train_per_task_tier4_5: 50
+  default_eval_per_task: 5
+
+pi0:
+  policy_type: pi0
+  pretrained_path: lerobot/pi0_base
+  alt_pretrained_paths:
+    - lerobot/pi0_libero
+    - lerobot/pi05_base
+  cameras:
+    - observation.images.top
+    - observation.images.wrist
+  chunk_size: 50
+  n_action_steps: 50
+  dtype: bfloat16
+  gradient_checkpointing: true

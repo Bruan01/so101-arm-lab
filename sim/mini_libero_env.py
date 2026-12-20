@@ -6,7 +6,7 @@ Replicates the user's physical workbench geometry:
   - Shallow kraft cardboard box (12.5 x 7.4 x 3.6 cm) resting on the right half
     of the black mat, with 3 side-by-side slots along X
   - 3 x 28 mm colored cubes (yellow, green, red) on the +Y wood desk
-  - Official mujoco_menagerie robotstudio_so101/so101.xml (with so101_wrist_cam)
+  - Bundled robotstudio_so101/so101.xml (with so101_wrist_cam)
 
 Supports 4 language-conditioned tasks, seeded Domain Randomization (visual +
 physics + pose), a closed-loop scripted IK expert, objective physical success
@@ -25,9 +25,11 @@ import mujoco
 import numpy as np
 
 SO101_XML = pathlib.Path(
-    os.path.expanduser(
-        '~/.cache/mujoco_menagerie/robotstudio_so101/so101.xml'
-    )
+    os.path.expanduser(os.environ.get(
+        'SO101_MJCF_PATH',
+        str(pathlib.Path(__file__).resolve().parents[1]
+            / 'assets/mujoco/robotstudio_so101/so101.xml'),
+    ))
 )
 
 ROBOT_PREFIX = 'so101_'
@@ -199,8 +201,8 @@ def build_mini_libero_spec(cfg: TwinConfig) -> mujoco.MjSpec:
   """Builds the 1:1 real-desk Mini-LIBERO MjSpec with optional Domain Randomization."""
   if not SO101_XML.is_file():
     raise FileNotFoundError(
-        f'SO-101 model not found at {SO101_XML}. Clone '
-        'google-deepmind/mujoco_menagerie robotstudio_so101 first.'
+        f'SO-101 model not found at {SO101_XML}. The bundled model is at '
+        'assets/mujoco/robotstudio_so101/so101.xml; set SO101_MJCF_PATH to override.'
     )
 
   dr = cfg.domain_rand

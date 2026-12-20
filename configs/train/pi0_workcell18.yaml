@@ -1,0 +1,53 @@
+# π₀ / π₀.₅ training presets for SO101-Workcell-18 (dual-camera top + wrist).
+policy:
+  type: pi0
+  pretrained_path: lerobot/pi0_base
+  dtype: bfloat16
+  gradient_checkpointing: true
+  compile_model: false
+  freeze_vision_encoder: false
+  train_expert_only: false
+  chunk_size: 50
+  n_action_steps: 50
+  optimizer_lr: 2.5e-5
+  scheduler_warmup_steps: 1000
+  scheduler_decay_steps: 30000
+  scheduler_decay_lr: 2.5e-6
+
+dataset:
+  repo_id: local/so101_workcell18_train
+  cameras:
+    - observation.images.top
+    - observation.images.wrist
+  fps: 30
+
+presets:
+  # Standard 24GB-48GB CUDA GPU (e.g., RTX 3090 / 4090 / A100)
+  pi0_full_cuda:
+    policy_type: pi0
+    pretrained_path: lerobot/pi0_base
+    batch_size: 8
+    steps: 30000
+    train_expert_only: false
+    gradient_checkpointing: true
+    dtype: bfloat16
+
+  # Lower-VRAM GPU (16-24GB): freeze VLM backbone, train action expert + projections
+  pi0_expert_only:
+    policy_type: pi0
+    pretrained_path: lerobot/pi0_base
+    batch_size: 16
+    steps: 20000
+    train_expert_only: true
+    gradient_checkpointing: true
+    dtype: bfloat16
+
+  # pi0.5 alternative (supported natively in third_party/lerobot)
+  pi05_full_cuda:
+    policy_type: pi05
+    pretrained_path: lerobot/pi05_base
+    batch_size: 8
+    steps: 30000
+    train_expert_only: false
+    gradient_checkpointing: true
+    dtype: bfloat16
